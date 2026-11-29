@@ -6,6 +6,7 @@ import asyncio
 import time
 from types import SimpleNamespace
 from datetime import datetime
+from app.timeutil import utcnow
 from typing import Optional
 
 from bleak import BleakScanner
@@ -45,8 +46,8 @@ class BLEScannerService:
                 mac_address=mac_address,
                 model="CQ60",  # Default model
                 is_active=True,
-                first_seen=datetime.utcnow(),
-                last_seen=datetime.utcnow()
+                first_seen=utcnow(),
+                last_seen=utcnow()
             )
             db.add(probe)
             db.commit()
@@ -60,11 +61,11 @@ class BLEScannerService:
                     "probe_id": probe.id,
                     "mac_address": mac_address,
                     "name": probe.name,
-                    "timestamp": datetime.utcnow().isoformat()
+                    "timestamp": utcnow().isoformat()
                 }))
         else:
             # Update last_seen timestamp
-            probe.last_seen = datetime.utcnow()
+            probe.last_seen = utcnow()
             db.commit()
 
         return probe
@@ -110,7 +111,7 @@ class BLEScannerService:
             readings_data = []
             values: dict[str, Optional[float]] = {}
             # One timestamp per packet, so a packet's readings group together
-            packet_time = datetime.utcnow()
+            packet_time = utcnow()
 
             for key, value in update.entity_values.items():
                 v = value.native_value

@@ -1,18 +1,12 @@
-fastapi==0.108.0
-uvicorn[standard]==0.25.0
-sqlalchemy==2.0.23
-pydantic==2.5.0
-pydantic-settings==2.1.0
-python-dotenv==1.0.0
-websockets==12.0
-python-multipart==0.0.6
+# Direct dependencies only (pip resolves the rest). Tested on Python 3.12 and 3.15.
 
-# Existing BLE dependencies
-bleak==0.21.1
+# Web API
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+sqlalchemy==2.1.9
+
+# Bluetooth / Chef iQ protocol
+bleak==3.1.0
 chefiq-ble==1.1.1
-home-assistant-bluetooth==1.12.0
-bleak-retry-connector==3.4.0
-sensor-state-data==2.20.0
-bluetooth-adapters==0.16.2
-bluetooth-auto-recovery==1.6.4
-habluetooth==2.3.1
+home-assistant-bluetooth==2.0.0

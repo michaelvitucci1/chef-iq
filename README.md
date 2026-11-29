@@ -19,7 +19,7 @@ A self-hosted web application for real-time temperature monitoring of Chef iQ Bl
 
 ## Architecture
 
-- **Backend**: FastAPI (Python 3.11)
+- **Backend**: FastAPI (Python 3.15)
   - BLE scanning with `bleak` library
   - Chef iQ protocol parsing via `chefiq-ble`
   - SQLite database with SQLAlchemy ORM
@@ -35,8 +35,8 @@ A self-hosted web application for real-time temperature monitoring of Chef iQ Bl
 ## Prerequisites
 
 ### For Local Development (Windows)
-- Python 3.11+
-- Node.js 20+
+- Python 3.15 (`py -3.15 -m venv venv`)
+- Node.js 24+
 - Bluetooth adapter
 
 ### For Docker Deployment (Linux/Proxmox)

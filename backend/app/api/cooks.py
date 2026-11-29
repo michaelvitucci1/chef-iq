@@ -1,5 +1,6 @@
 """Cooks: a session with one or more probes, each with its own target temperature."""
 from datetime import datetime
+from app.timeutil import utcnow
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -122,7 +123,7 @@ def _response(db: Session, cook: Cook, with_prediction: bool = False) -> CookRes
         r.safety = safety_summary(cp, _latest_core(db, cp.probe_id) if live else None)
         if live:
             # running stats for a probe still cooking
-            stats = _window_stats(db, cp, datetime.utcnow())
+            stats = _window_stats(db, cp, utcnow())
             r.peak_temp, r.avg_ambient_temp, r.final_temp = (
                 stats["peak_temp"], stats["avg_ambient_temp"], stats["final_temp"]
             )
@@ -144,7 +145,7 @@ def _rearm(db: Session, cp: CookProbe) -> None:
     if not reached:
         cp.done_at = None
     elif cp.done_at is None:
-        cp.done_at = datetime.utcnow()
+        cp.done_at = utcnow()
 
 
 # ----------------------------------------------------------------- cooks
@@ -177,7 +178,7 @@ def start_cook(data: CookCreate, db: Session = Depends(get_db)):
     if len(ids) != len(set(ids)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A probe can only be added once")
 
-    now = datetime.utcnow()
+    now = utcnow()
     cook = Cook(name=data.name, notes=data.notes, started_at=now)
     cook.probes = [_new_cook_probe(db, p, now) for p in data.probes]
     db.add(cook)
@@ -207,7 +208,7 @@ def stop_cook(cook_id: int, db: Session = Depends(get_db)):
     """End the cook and record final stats for every probe still in it."""
     cook = _get_cook(db, cook_id)
     _require_active(cook)
-    now = datetime.utcnow()
+    now = utcnow()
     cook.ended_at = now
     for cp in cook.probes:
         if cp.removed_at is None:
@@ -232,7 +233,7 @@ def add_probe(cook_id: int, data: CookProbeCreate, db: Session = Depends(get_db)
     """Add a probe to a running cook."""
     cook = _get_cook(db, cook_id)
     _require_active(cook)
-    cook.probes.append(_new_cook_probe(db, data, datetime.utcnow()))
+    cook.probes.append(_new_cook_probe(db, data, utcnow()))
     db.commit()
     db.refresh(cook)
     return _response(db, cook, with_prediction=True)
@@ -278,7 +279,7 @@ def remove_probe(cook_id: int, cook_probe_id: int, db: Session = Depends(get_db)
             status_code=status.HTTP_409_CONFLICT,
             detail="This is the cook's last probe. Stop the cook instead.",
         )
-    now = datetime.utcnow()
+    now = utcnow()
     cp.removed_at = now
     _finalize(db, cp, now)
     db.commit()

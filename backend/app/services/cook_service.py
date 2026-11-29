@@ -6,6 +6,7 @@ has been accumulated (services/food_safety.py). Lethality keeps accumulating
 through the rest for as long as the probe stays in the cook.
 """
 from datetime import datetime, timedelta
+from app.timeutil import utcnow
 from typing import Optional
 
 from sqlalchemy.orm import Session
@@ -52,7 +53,7 @@ def active_cook_probe(db: Session, probe_id: int) -> Optional[CookProbe]:
 
 def cook_probe_prediction(db: Session, cp: CookProbe) -> dict:
     """Prediction for one probe in an active cook, from its last 30 minutes of readings."""
-    now = datetime.utcnow()
+    now = utcnow()
     start = max(cp.added_at, now - timedelta(seconds=WINDOW_SECONDS))
     points = bucketed_series(db, cp.probe_id, [CORE, AMBIENT], start, None, PREDICTION_BUCKET_SECONDS)
     result = predict(points, pull_temp(cp)).to_dict()
@@ -104,7 +105,7 @@ class CookService:
         core = next((r.value for r in readings if r.sensor_type == CORE and r.value is not None), None)
         if core is None:
             return
-        ts = ts or datetime.utcnow()
+        ts = ts or utcnow()
 
         db = SessionLocal()
         try:
@@ -192,7 +193,7 @@ class CookService:
                         "pull_temp": pull,
                         "all_done": event == "done" and all_done,
                         "message": message,
-                        "timestamp": datetime.utcnow().isoformat() + "Z",
+                        "timestamp": utcnow().isoformat() + "Z",
                     })
         except Exception as e:
             print(f"Error checking cook for probe {probe_id}: {e}")

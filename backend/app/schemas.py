@@ -35,8 +35,7 @@ class ProbeResponse(ProbeBase):
     first_seen: datetime
     last_seen: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Reading Schemas
@@ -54,8 +53,7 @@ class ReadingResponse(ReadingBase):
     probe_id: int
     timestamp: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # WebSocket Message Schemas

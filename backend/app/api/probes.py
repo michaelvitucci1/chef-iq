@@ -93,7 +93,7 @@ def update_probe(
         )
 
     # Update fields that are provided
-    update_data = probe_update.dict(exclude_unset=True)
+    update_data = probe_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(probe, field, value)
 

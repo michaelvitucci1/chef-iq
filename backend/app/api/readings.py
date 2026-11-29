@@ -1,6 +1,7 @@
 """Readings (historical temperature data) API endpoints."""
 import math
 from datetime import datetime, timedelta
+from app.timeutil import utcnow
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -169,10 +170,10 @@ def get_reading_history(
         if not cp:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Cook probe {cook_probe_id} not found")
         start, end = cp.added_at, cp.removed_at or cp.cook.ended_at
-        span = ((end or datetime.utcnow()) - start).total_seconds()
+        span = ((end or utcnow()) - start).total_seconds()
     else:
         span = hours * 3600
-        start = datetime.utcnow() - timedelta(hours=hours)
+        start = utcnow() - timedelta(hours=hours)
 
     bucket_seconds = max(1, math.ceil(span / max_points))
     points = bucketed_series(db, probe_id, sensor_list, start, end, bucket_seconds)
@@ -215,7 +216,7 @@ def get_reading_stats(
         )
 
     # Calculate time range
-    end_time = datetime.utcnow()
+    end_time = utcnow()
     start_time = end_time - timedelta(hours=hours)
 
     # Get readings
