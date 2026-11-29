@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+backend/venv/
+.venv/
+venv/
+
+# Node / frontend build
+node_modules/
+frontend/dist/
+
+# Local data: probe readings and cook history (SQLite)
+backend/data/
+data/
+*.db
+*.db-journal
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

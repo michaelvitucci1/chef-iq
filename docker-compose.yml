@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chefiq-backend
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=sqlite:///data/chefiq.db
+      - CORS_ORIGINS=http://localhost:3000,http://localhost
+    volumes:
+      - ./data:/app/data              # SQLite database persistence
+      - /var/run/dbus:/var/run/dbus   # D-Bus for Bluetooth (Linux only)
+    devices:
+      - /dev/bus/usb:/dev/bus/usb     # USB Bluetooth adapter (Linux only)
+    network_mode: host                # Required for BLE scanning
+    privileged: true                  # Required for BLE access
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: chefiq-frontend
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  data:
+    driver: local
