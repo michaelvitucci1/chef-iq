@@ -105,7 +105,7 @@ Proxmox UI open the VM → **Hardware → Add → USB Device → Use USB Vendor/
 the adapter, and reboot the VM. Inside the VM:
 
 ```bash
-sudo apt update && sudo apt install -y bluez
+sudo apt update && sudo apt install -y bluez curl ca-certificates git
 sudo systemctl enable --now bluetooth
 bluetoothctl show          # should list a controller with "Powered: yes"
 ```
