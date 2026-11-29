@@ -11,6 +11,7 @@ import { findActiveSlot } from '../../utils/cooks';
 import { requestNotificationPermission } from '../../utils/notify';
 import { formatAgo } from '../../utils/format';
 import { useNow } from '../../hooks/useNow';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useProbeStatus } from '../../hooks/useProbeStatus';
 
 export type CookEditorMode =
@@ -132,6 +133,8 @@ export const CookEditorModal = ({ mode, onClose }: CookEditorModalProps) => {
     return [slotFromPreset('steak_medium_rare', '', first)];
   });
 
+  useBodyScrollLock();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -230,14 +233,14 @@ export const CookEditorModal = ({ mode, onClose }: CookEditorModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4 overscroll-contain"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="cook-editor-title"
-        className="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-t-xl sm:rounded-xl shadow-xl"
+        className="w-full sm:max-w-xl max-h-[92dvh] overflow-y-auto overscroll-contain bg-white dark:bg-gray-800 rounded-t-xl sm:rounded-xl shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700">

@@ -80,13 +80,16 @@ export const Layout = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-wrap justify-between items-center gap-3">
             <div className="flex items-center gap-6">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-                  Chef iQ Monitor
-                </h1>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 hidden sm:block">
-                  Real-time temperature monitoring
-                </p>
+              <div className="flex items-center gap-3">
+                <img src="/favicon.svg" alt="" className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                    Probe Monitor
+                  </h1>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 hidden sm:block">
+                    Real-time temperature monitoring
+                  </p>
+                </div>
               </div>
               <nav className="flex gap-1">
                 <NavLink to="/" end className={navClass}>
@@ -116,7 +119,7 @@ export const Layout = () => {
       </main>
 
       <footer className="mt-12 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-        <p>Chef iQ Monitor v1.1.0</p>
+        <p>Probe Monitor v1.2.0</p>
       </footer>
     </div>
   );

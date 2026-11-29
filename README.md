@@ -1,6 +1,6 @@
-# Chef iQ Temperature Monitor
+# Probe Monitor
 
-A self-hosted web application for real-time temperature monitoring of Chef iQ Bluetooth probes. Built with Python/FastAPI backend and React/TypeScript frontend.
+Probe Monitor is a self-hosted web app for real-time temperature monitoring of Chef iQ Bluetooth probes. Built with Python/FastAPI backend and React/TypeScript frontend.
 
 ## Features
 

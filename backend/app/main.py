@@ -67,7 +67,7 @@ async def lifespan(app: FastAPI):
 
 # Create FastAPI app
 app = FastAPI(
-    title="Chef iQ Monitor API",
+    title="Probe Monitor API",
     description="Real-time temperature monitoring for Chef iQ probes",
     version="1.0.0",
     lifespan=lifespan
@@ -109,7 +109,7 @@ def health_check():
 def root():
     """Root endpoint with API information."""
     return {
-        "name": "Chef iQ Monitor API",
+        "name": "Probe Monitor API",
         "version": "1.0.0",
         "docs_url": "/docs",
         "health_url": "/health"
