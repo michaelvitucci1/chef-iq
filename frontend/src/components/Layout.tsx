@@ -29,7 +29,7 @@ export const Layout = () => {
       setError(null);
     } catch (err) {
       console.error('Error loading probes:', err);
-      setError('Failed to load probes. Make sure the backend is running at http://localhost:8000');
+      setError('Failed to load probes. Make sure the backend is running.');
     } finally {
       setLoading(false);
     }

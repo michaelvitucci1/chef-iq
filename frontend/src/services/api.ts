@@ -12,7 +12,9 @@ import type {
   LatestReadings,
 } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+// Same origin by default: nginx (production) or the Vite proxy (dev) forwards /api to the backend.
+// Set VITE_API_URL only to talk to a backend on a different host.
+const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 const api = axios.create({
   baseURL: `${API_URL}/api/v1`,

@@ -4,7 +4,10 @@ import type { ReadingUpdateMessage, CookEventMessage } from '../types';
 import { chime, showDesktopNotification } from '../utils/notify';
 import toast from 'react-hot-toast';
 
-const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8000';
+// Same origin by default (see services/api.ts); wss when the page is served over https
+const WS_URL =
+  import.meta.env.VITE_WS_URL ??
+  `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`;
 
 export const useWebSocket = () => {
   const [isConnected, setIsConnected] = useState(false);

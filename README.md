@@ -90,61 +90,70 @@ The frontend will be available at `http://localhost:5173`
 - They should start broadcasting within a few seconds
 - Probes will appear in the dashboard automatically
 
-## Docker Deployment (For Proxmox/Linux)
+## Docker Deployment (Proxmox / Linux)
 
-### Prerequisites
+The app runs as two containers: the backend (Bluetooth scanner + API) and nginx (the
+dashboard). nginx also forwards `/api` and `/ws` to the backend, so the browser only ever
+talks to `http://<server-ip>/`: there's no IP address to configure, and the API isn't
+exposed separately on the network.
 
-Your Proxmox VM or Linux system needs:
-- Docker and Docker Compose installed
-- USB Bluetooth adapter passed through to the VM
-- BlueZ Bluetooth stack (`sudo apt-get install bluez`)
+### 1. Give the server Bluetooth
 
-### Deployment Steps
-
-1. **Clone or copy the project to your Proxmox VM**
-
-```bash
-cd /path/to/chef-iq
-```
-
-2. **Configure environment variables** (optional)
+Use a **VM** (Debian 12/13 or Ubuntu 24.04), not an LXC container; Bluetooth passthrough
+to LXC is much harder. Plug a USB Bluetooth adapter into the Proxmox host, then in the
+Proxmox UI open the VM → **Hardware → Add → USB Device → Use USB Vendor/Device ID**, pick
+the adapter, and reboot the VM. Inside the VM:
 
 ```bash
-cp .env.example .env
-# Edit .env if needed to change API URLs
+sudo apt update && sudo apt install -y bluez
+sudo systemctl enable --now bluetooth
+bluetoothctl show          # should list a controller with "Powered: yes"
 ```
 
-3. **Build and start services**
+The probes have roughly 30–50 ft of Bluetooth range, so the adapter needs to be near
+where you cook. A USB extension cable helps if the server is far from the kitchen.
+
+### 2. Install Docker
 
 ```bash
-docker-compose up -d
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER   # then log out and back in
 ```
 
-4. **Check logs**
+### 3. Get the code and start it
 
 ```bash
-# Backend logs
-docker logs chefiq-backend
-
-# Frontend logs
-docker logs chefiq-frontend
-
-# Follow logs
-docker logs -f chefiq-backend
+git clone https://github.com/michaelvitucci1/chef-iq.git
+cd chef-iq
+docker compose up -d --build
 ```
 
-5. **Access the application**
+Open `http://<vm-ip>/` from any device on your network. Port 80 must be free on the VM.
+Optionally set your time zone for log timestamps: `TZ=America/New_York docker compose up -d`.
 
-Open your browser to `http://your-proxmox-ip`
+### 4. Check it
 
-### Docker Notes
+```bash
+docker compose ps                       # both running; backend "healthy"
+docker compose logs -f backend          # "BLE scanner started" and probe readings
+```
 
-**IMPORTANT**: The `docker-compose.yml` is configured for Linux with:
-- `network_mode: host` - Required for BLE scanning
-- `privileged: true` - Needed for Bluetooth access
-- Device mappings: `/dev/bus/usb` and `/var/run/dbus`
+### Updating
 
-On **Windows**, Docker Desktop doesn't support Bluetooth passthrough. Use local development mode instead.
+```bash
+git pull && docker compose up -d --build
+```
+
+Cook history lives in `./data/chefiq.db` on the VM and survives rebuilds.
+
+### Docker notes
+
+- `network_mode: host` and `privileged: true` let the backend scan Bluetooth through the
+  host's BlueZ service (via the mounted `/var/run/dbus` socket).
+- The backend listens only on `127.0.0.1:8000`; everything goes through nginx on port 80.
+- There's **no login**: keep it on your home network, or use a VPN (e.g. Tailscale) for
+  remote access rather than forwarding port 80 to the internet.
+- On **Windows**, Docker Desktop can't pass Bluetooth through; use local development instead.
 
 ## Project Structure
 
@@ -355,9 +364,9 @@ cooking temperature below the pull temperature, is reported instead of an ETA.
 
 ### WebSocket Not Connecting
 
-1. Check browser console for errors
-2. Verify backend is running: `curl http://localhost:8000/health`
-3. Check CORS settings in `backend/app/main.py`
+1. Check the browser console for errors
+2. Verify the backend is running: `curl http://localhost:8000/health` (on the server)
+3. Docker: the dashboard must be opened through nginx (`http://<server-ip>/`), which forwards `/ws`
 
 ### Docker Container Can't Access Bluetooth
 

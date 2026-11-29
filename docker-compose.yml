@@ -1,29 +1,23 @@
-version: '3.8'
-
+# Chef iQ Monitor: Linux host with a Bluetooth adapter (e.g. a Proxmox VM with
+# USB passthrough). Open http://<server-ip>/ once it's running.
 services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
     container_name: chefiq-backend
     restart: unless-stopped
+    # Only reachable through the frontend's nginx proxy, not directly from the LAN
+    command: ["uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"]
     environment:
       - DATABASE_URL=sqlite:///data/chefiq.db
-      - CORS_ORIGINS=http://localhost:3000,http://localhost
+      - TZ=${TZ:-UTC}
     volumes:
-      - ./data:/app/data              # SQLite database persistence
-      - /var/run/dbus:/var/run/dbus   # D-Bus for Bluetooth (Linux only)
-    devices:
-      - /dev/bus/usb:/dev/bus/usb     # USB Bluetooth adapter (Linux only)
-    network_mode: host                # Required for BLE scanning
-    privileged: true                  # Required for BLE access
-    cap_add:
-      - NET_ADMIN
-      - SYS_ADMIN
-    ports:
-      - "8000:8000"
+      - ./data:/app/data              # SQLite database (cooks and readings) persists here
+      - /var/run/dbus:/var/run/dbus   # host BlueZ over D-Bus, which bleak uses for scanning
+    network_mode: host                # required for Bluetooth scanning
+    privileged: true                  # lets the container use the host's Bluetooth via D-Bus
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -31,17 +25,9 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
     container_name: chefiq-frontend
     restart: unless-stopped
-    environment:
-      - VITE_API_URL=http://localhost:8000
-      - VITE_WS_URL=ws://localhost:8000
-    ports:
-      - "80:80"
+    # Host networking so nginx can reach the backend on 127.0.0.1:8000; serves port 80
+    network_mode: host
     depends_on:
       - backend
-
-volumes:
-  data:
-    driver: local
