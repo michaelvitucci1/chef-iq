@@ -4,9 +4,11 @@ Older readings in a packet don't share one exact timestamp (each got its own
 clock read), so they're grouped by probe and 0.1 s window. Packets that already
 have a core reading are skipped, so this is safe to re-run.
 
-Usage (from backend/):  venv/Scripts/python scripts/backfill_core.py [--recompute]
+Usage (from backend/):  venv/bin/python scripts/backfill_core.py [--recompute]
+        Docker:            docker compose exec backend python scripts/backfill_core.py --recompute
 
---recompute deletes existing core readings first (after changing the algorithm).
+--recompute deletes existing core readings first (after changing the algorithm),
+then recalculates the peak/final stats of finished cooks from the new values.
 """
 import os
 import sys
@@ -14,8 +16,9 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from app.api.cooks import _finalize  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
-from app.models import Reading  # noqa: E402
+from app.models import Cook, CookProbe, Reading  # noqa: E402
 from app.services.core import CORE, CORE_POSITION, TIP_KEYS, core_from_readings  # noqa: E402
 
 BATCH = 5000
@@ -53,6 +56,16 @@ def main() -> None:
             db.add_all(new[i:i + BATCH])
             db.commit()
         print(f"Scanned {len(packets)} packets; added {len(new) // 2} core estimates.")
+
+        if "--recompute" in sys.argv:
+            # Stats of running cooks are computed live; freeze the finished ones again
+            done = db.query(CookProbe).join(Cook).filter(
+                (CookProbe.removed_at.isnot(None)) | (Cook.ended_at.isnot(None))
+            ).all()
+            for cp in done:
+                _finalize(db, cp, cp.removed_at or cp.cook.ended_at)
+            db.commit()
+            print(f"Recalculated stats for {len(done)} finished cook probe(s).")
     finally:
         db.close()
 

@@ -17,6 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY ./app /app/app
+COPY ./scripts /app/scripts
 
 # Create data directory for SQLite
 RUN mkdir -p /app/data

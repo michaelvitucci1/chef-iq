@@ -11,6 +11,13 @@ meat is heating, the *maximum* while it cools (e.g. resting). If the probe
 passes through the centre, that extreme can lie between two sensors and be
 colder than any of them. That's what a "true core" estimate adds:
 
+0. Decide heating vs cooling. A dip inside the meat (an interior sensor
+   colder than both ends) means the centre is still the cold spot: heating,
+   whatever ambient says. Otherwise it's cooling once ambient is clearly
+   below the meat. Just after meat comes off the heat the ambient sensor
+   drops first while the centre is still rising; going by ambient alone made
+   the core jump ~11F to the seared surface near the end of the probe.
+
 1. Drop sensors that are in air rather than meat: contiguous sensors at the
    handle end whose reading is close to ambient while deeper sensors aren't.
 2. Fit a quadratic through the remaining sensors (temperature vs. position).
@@ -102,8 +109,12 @@ def estimate_core(
     xs = [float(p) for p, _ in sensors]
     ys = [t for _, t in sensors]
 
-    # Heating → core is the minimum; clearly cooling (resting) → maximum
-    heating = ambient is None or ambient >= min(ys) - COOLING_MARGIN_F
+    # Heating → core is the minimum; clearly cooling (resting) → maximum. An
+    # interior minimum means the centre is still the cold spot, so keep heating
+    i_lo = min(range(len(ys)), key=lambda i: ys[i])
+    dip_inside = 0 < i_lo < len(ys) - 1
+    ambient_below = ambient is not None and ambient < min(ys) - COOLING_MARGIN_F
+    heating = dip_inside or not ambient_below
     sign = 1.0 if heating else -1.0  # work in "coldest = smallest" space
     zs = [sign * y for y in ys]
 
