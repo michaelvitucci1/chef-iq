@@ -151,6 +151,14 @@ export const CookDetail = () => {
                 </button>
               </>
             )}
+            <a
+              href={cooksAPI.exportUrl(cook.id)}
+              download
+              title="Download every reading from this cook as a JSON file"
+              className="px-3 py-1.5 rounded-md text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600"
+            >
+              Export data
+            </a>
             <button
               onClick={remove}
               className="px-3 py-1.5 rounded-md text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400"

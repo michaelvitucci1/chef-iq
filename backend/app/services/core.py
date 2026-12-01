@@ -45,6 +45,7 @@ class CoreEstimate:
     position: float           # 1-based sensor position of the core
     sensors_in_meat: int
     method: str               # fit | extreme | food
+    mode: str = "heating"     # heating: core = coldest point; cooling: core = hottest point
 
 
 def _quadratic_fit(xs: Sequence[float], ys: Sequence[float]) -> Optional[tuple[float, float, float]]:
@@ -107,7 +108,8 @@ def estimate_core(
     zs = [sign * y for y in ys]
 
     i_ext = min(range(len(zs)), key=lambda i: zs[i])
-    best = CoreEstimate(ys[i_ext], xs[i_ext], len(sensors), "extreme")
+    mode = "heating" if heating else "cooling"
+    best = CoreEstimate(ys[i_ext], xs[i_ext], len(sensors), "extreme", mode)
 
     # 2-3. Quadratic turning point inside the inserted span
     fit = _quadratic_fit(xs, zs)
@@ -120,7 +122,7 @@ def estimate_core(
                 spread = max(zs) - min(zs)
                 floor = zs[i_ext] - min(MAX_EXTRAPOLATION_F, MAX_EXTRAPOLATION_SPREAD * spread)
                 zv = max(floor, min(zv, zs[i_ext]))
-                best = CoreEstimate(sign * zv, xv, len(sensors), "fit")
+                best = CoreEstimate(sign * zv, xv, len(sensors), "fit", mode)
 
     best.value = round(best.value, 1)
     best.position = round(best.position, 2)

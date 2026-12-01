@@ -78,6 +78,8 @@ export const cooksAPI = {
     api.patch<Cook>(`/cooks/${id}/probes/${cookProbeId}`, data),
   removeProbe: (id: number, cookProbeId: number) =>
     api.delete<Cook>(`/cooks/${id}/probes/${cookProbeId}`),
+  /** Link that downloads every reading of the cook as JSON. */
+  exportUrl: (id: number) => `${API_URL}/api/v1/cooks/${id}/export`,
 };
 
 // Food-safety reference tables

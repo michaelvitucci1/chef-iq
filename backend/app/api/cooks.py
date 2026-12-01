@@ -1,9 +1,11 @@
 """Cooks: a session with one or more probes, each with its own target temperature."""
+import json
+import re
 from datetime import datetime
 from app.timeutil import utcnow
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -25,6 +27,7 @@ from app.services.cook_service import (
     safety_summary,
 )
 from app.services import live_cache
+from app.services.cook_export import export_cook
 from app.services.core import AMBIENT, CORE
 
 router = APIRouter()
@@ -190,6 +193,19 @@ def start_cook(data: CookCreate, db: Session = Depends(get_db)):
 @router.get("/{cook_id}", response_model=CookResponse)
 def get_cook(cook_id: int, db: Session = Depends(get_db)):
     return _response(db, _get_cook(db, cook_id), with_prediction=True)
+
+
+@router.get("/{cook_id}/export")
+def export_cook_data(cook_id: int, db: Session = Depends(get_db)):
+    """Download every stored reading of the cook (unaveraged) with its settings, as JSON."""
+    cook = _get_cook(db, cook_id)
+    slug = re.sub(r"[^a-z0-9]+", "-", cook.name.lower()).strip("-") or "cook"
+    filename = f"cook-{cook.id}-{slug}.json"
+    return Response(
+        content=json.dumps(export_cook(db, cook), separators=(",", ":"), ensure_ascii=False),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.patch("/{cook_id}", response_model=CookResponse)
